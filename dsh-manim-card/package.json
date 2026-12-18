@@ -1,0 +1,80 @@
+{
+  "name": "dsh-manim-card",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Manim 卡片：AI 在聊天里写 Python Manim 代码，当场在聊天流卡片里渲染（专注聊天流卡片的小插件，可独立运行）",
+  "license": "MIT",
+  "homepage": "https://github.com/koebiko/manim-in-desktop/tree/main/dsh-manim-card",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/koebiko/manim-in-desktop.git",
+    "directory": "dsh-manim-card"
+  },
+  "bugs": "https://github.com/koebiko/manim-in-desktop/issues",
+  "icon": "./icon.png",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "README.en.md",
+    "icon.png",
+    "src",
+    "!src/**/*.test.ts",
+    "assets",
+    "skills",
+    "cordis.patch.yml"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "watch": "tsdown --watch",
+    "test": "vitest run --testTimeout=30000",
+    "test:net": "MANIM_NET=1 vitest run --testTimeout=300000",
+    "coverage": "vitest run --coverage --coverage.provider=v8 --coverage.include='src/**/*.{ts,tsx,js}' --coverage.exclude='src/**/*.test.ts' --coverage.exclude='src/**/*.generated.ts' --testTimeout=30000",
+    "gen-skill": "node scripts/gen-skill.mjs",
+    "docs": "pnpm --dir docs install --frozen-lockfile && pnpm --dir docs dev",
+    "docs:build": "pnpm --dir docs install --frozen-lockfile && pnpm --dir docs build",
+    "docs:preview": "pnpm --dir docs install --frozen-lockfile && pnpm --dir docs preview",
+    "docs:offline": "pnpm --dir docs install --frozen-lockfile && pnpm --dir docs offline"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "manim-live": "^0.5.0"
+  },
+  "devDependencies": {
+    "@shikijs/langs": "^4.3.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^22.20.1",
+    "@types/react": "~18.3.1",
+    "@types/react-dom": "~18.3.1",
+    "@vitest/coverage-v8": "^5.0.3",
+    "lightningcss": "^1.33.0",
+    "lucide-react": "^0.548.0",
+    "playwright": "^1.64.0",
+    "postcss": "^8.5.29",
+    "shiki": "^4.3.1",
+    "tailwindcss": "^4.3.3",
+    "tsdown": "^0.22.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    },
+    "meta": {
+      "title": "Manim Card",
+      "description": "AI 写的 Python Manim 代码在聊天流卡片里当场渲染"
+    }
+  }
+}

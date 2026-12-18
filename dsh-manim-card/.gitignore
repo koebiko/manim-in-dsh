@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 构建产物（本仓把 client.js / core.js 作为发布产物提交，故不忽略；这里只忽略其它）
+dist/
+lib/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# 覆盖率输出（vitest --coverage 的产物，随时可重跑）
+coverage/
+
+# 开发期临时产物（截图自查页 _tmp/selfcheck、脚本截图等，用完即清）
+# 两种前缀都堵上：_tmp/ 目录、_tmp_* 与 _tmp-* 散件（上次只写了下划线版，横线版漏网进了库）
+_tmp/
+_tmp_*
+_tmp-*
+
+# 探针的构建期 Python 环境（核心包 `manim-live` 的 scripts/probe-requirements.txt 用）
+.venv-probe/
+
+# 发布包（`npm pack` 现打现用，别进库——带 22MB 资源，进了库只会越滚越大）
+*.tgz

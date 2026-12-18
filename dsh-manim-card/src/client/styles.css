@@ -1,0 +1,802 @@
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+@source "./**/*.{tsx,ts}";
+
+/*
+ * 色值全部直接引用宿主 --dsw-alias-* token（亮 / 暗随宿主自动切换），不写死颜色。
+ * 不引 preflight、不写全局选择器；类名统一 mr- 前缀，避免与宿主 / 其他插件泄漏。
+ * 数值照抄宿主源码成品配方：整页骨架 ui-plugin-manager/PluginManagerPage.module.css，
+ * 卡片 ui-settings-account/AccountSection.module.css，按钮 ui-primitives/Button.module.css，
+ * 分段控件 ui-primitives/SegmentedControl.module.css，悬浮提示 ui-primitives/Tooltip.module.css。
+ */
+
+/*
+ * 整页：页头 + 工作区。页头与工作区各自留白、页面本身不滚——
+ * 滚动只发生在两栏内部，于是「左边点一条、右边立刻看」不需要来回滚整页。
+ * 页头一行只放标题、说明（悬停出）与视图切换；说明性长文案一律不上页面。
+ */
+.mr-page {
+  display: flex; flex-direction: column; align-items: center;
+  box-sizing: border-box; height: 100%; overflow: hidden;
+  padding: 0 clamp(24px, 4vw, 48px);
+  color: var(--dsw-alias-label-primary);
+}
+.mr-page-head, .mr-workspace { width: 100%; max-width: 1160px; }
+
+/* 顶部 28px 属于页头行（macOS 窗口拖拽区），容器不重复加内边距 */
+.mr-page-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  box-sizing: border-box; padding-top: 28px; flex: none;
+}
+[data-platform='darwin'] .mr-page-head {
+  padding-top: calc(28px + var(--dsh-frame-top-clearance, 0px));
+}
+.mr-head-title { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.mr-page-title { margin: 0; font-size: 20px; font-weight: 500; line-height: 28px; }
+
+/* ---- 悬浮提示（照抄宿主 Tooltip 的气泡配方）---- */
+
+.mr-tip { position: relative; display: inline-flex; }
+.mr-tip-bubble {
+  position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  z-index: 40; pointer-events: none;
+  box-sizing: border-box; width: max-content; max-width: 300px; padding: 3px 7px;
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-tooltip-bg);
+  color: var(--dsw-static-neutral-bluish-00);
+  font-size: 13px; line-height: 20px; font-weight: 400;
+  white-space: pre-line; overflow-wrap: break-word;
+  opacity: 0; visibility: hidden;
+}
+.mr-tip[data-align='start'] .mr-tip-bubble { left: 0; transform: none; }
+.mr-tip[data-align='end'] .mr-tip-bubble { left: auto; right: 0; transform: none; }
+/* 只有「鼠标悬浮」与「键盘聚焦」两种触发。
+   不能用 :focus-within —— 鼠标点一下也算聚焦，气泡就赖在页面上不走了；
+   :focus-visible 只认键盘那一路（Tab 进来），点鼠标不会命中。 */
+.mr-tip:hover .mr-tip-bubble,
+.mr-tip > :focus-visible ~ .mr-tip-bubble { opacity: 1; visibility: visible; }
+/* 成段的长说明（ⓘ 收进去的那些）放宽一档，一行能装下一句完整的话 */
+.mr-tip-bubble.is-wide { max-width: 440px; }
+
+/* ---- 按钮 ---- */
+
+.mr-btn {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  gap: 4px; height: 28px; padding: 0 10px; cursor: pointer;
+  border: none; border-radius: var(--dsw-radius-sm);
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-primary); background: transparent;
+}
+.mr-btn:disabled { cursor: not-allowed; opacity: 0.4; }
+.mr-btn.primary { background: var(--dsw-alias-button-primary-fill); color: var(--dsw-alias-label-primary-foreground); }
+.mr-btn.primary:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+/* 描边的文字键（宿主 outline 配方）：与 .mr-set-act 同一档配方，页面上的次要动作走它 */
+.mr-btn.outline {
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  color: var(--dsw-alias-label-primary);
+}
+.mr-btn.outline:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.mr-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+
+/* 跟 36px 的输入框同高：矮一截的键放在旁边，整行就立不住 */
+.mr-btn.tall { height: 36px; padding: 0 16px; font-size: 14px; line-height: 22px; border-radius: var(--dsw-radius-md); }
+
+/* 图标按钮：透明底、hover 才亮，键位焦点环照宿主。 */
+.mr-iconbtn {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; width: 24px; height: 24px; padding: 0;
+  border: none; border-radius: var(--dsw-radius-sm);
+  cursor: pointer; background: transparent;
+  color: var(--dsw-alias-label-secondary);
+}
+.mr-iconbtn:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+.mr-iconbtn:disabled { cursor: not-allowed; opacity: 0.4; }
+.mr-iconbtn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+.mr-iconbtn[aria-pressed='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-state-business-primary);
+}
+
+/* 卡片头部的引擎开关：小胶囊，显示当前引擎（Web / CE），点一下切到另一个。 */
+.mr-engine-toggle {
+  flex: none; height: 24px; padding: 0 8px;
+  border-radius: 999px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: transparent; color: var(--dsw-alias-label-secondary);
+  font-size: 11px; line-height: 22px; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mr-engine-toggle:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.mr-engine-toggle.is-ce {
+  border-color: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-state-business-primary);
+}
+.mr-engine-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
+.mr-engine-toggle.is-superseded {
+  border-style: dashed;
+  color: var(--dsw-alias-label-tertiary);
+}
+
+/* 卡片头部的播放速度胶囊：显示当前倍率（1×），点开选档。与引擎开关同款小胶囊。 */
+.mr-speed-btn {
+  flex: none; height: 24px; padding: 0 8px;
+  border-radius: 999px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: transparent; color: var(--dsw-alias-label-secondary);
+  font-size: 11px; line-height: 22px; font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mr-speed-btn:hover { background: var(--dsw-alias-interactive-bg-hover); }
+.mr-speed-btn[aria-expanded='true'] {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+.mr-speed-btn:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+
+/* ---- 下拉菜单（照抄宿主 Menu / MenuSurface 的菜单面料）----
+   挂到 body 上（React portal）再 fixed 定位，所以这一层不参与卡片布局；
+   面料三件套：menu-surface-fill 底 + backdrop-filter 糊 + elevation-prominent 描边投影。
+   描边色重绑 l1：菜单面上的 l4 太实（宿主也是这么重绑的）。 */
+.mr-menu {
+  position: fixed; z-index: 1100;
+  display: flex; flex-direction: column;
+  box-sizing: border-box; min-width: 232px; max-width: 300px; padding: 4px;
+  border: 0; border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-menu-surface-fill);
+  backdrop-filter: var(--dsw-menu-backdrop-filter);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  color: var(--dsw-alias-label-primary);
+}
+/* 一行 = 标题 + 说明。说明既是「这行会做什么」，也是它灰着的原因，
+   所以禁用时不换文字色（只降透明度，见下）——那句话还得读得清。 */
+.mr-menu-row {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  box-sizing: border-box; width: 100%; min-height: 34px; padding: 6px 8px;
+  border: none; border-radius: var(--dsw-radius-md);
+  background: transparent; cursor: pointer; text-align: left;
+  font: inherit; color: var(--dsw-alias-label-primary);
+}
+.mr-menu-row:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+/* ↑↓ 漫游挪的是真焦点，所以键盘在的那一行跟指针悬停同一块底——焦点环会被这块底顶掉
+   （宿主同款处理：`.item:focus-visible { background: …; outline: none }`）。 */
+.mr-menu-row:focus-visible {
+  background: var(--dsw-alias-interactive-bg-hover);
+  outline: none;
+}
+.mr-menu-row:disabled { cursor: not-allowed; opacity: 0.4; }
+/* 标题那一行：标题靠左，› / ✓ 靠右（二级与「当前选中的那档」都靠这个位置认）。 */
+.mr-menu-line {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; box-sizing: border-box;
+}
+.mr-menu-title { font-size: 13px; line-height: 20px; }
+.mr-menu-detail { font-size: 11px; line-height: 15px; color: var(--dsw-alias-label-tertiary); }
+/* 二级标记：› 是「还有一层」，✓ 是「就是这档」。两者都不占位时那一行也不会抖——
+   行宽由文字决定，标记定宽后左右对齐稳定。 */
+.mr-menu-mark {
+  flex: none; width: 12px; text-align: center;
+  font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-tertiary);
+}
+.mr-menu-mark--on { color: var(--dsw-alias-state-business-primary); }
+
+/* 挂载层：两块面板都是 fixed，这一层不占布局，只当键盘事件的共同父节点
+   （↑↓ 才能在「一级 + 二级」之间连成一条漫游线）。 */
+.mr-menu-layer { display: contents; }
+/* 二级面板：比一级窄一点（里面只有档位名 + 一句说明），阴影抬一档免得跟一级贴在一起。 */
+.mr-menu--sub { min-width: 208px; z-index: 1101; }
+
+/* ---- 代码框 ---- */
+
+.mr-code {
+  box-sizing: border-box; display: block; width: 100%; min-height: 190px;
+  resize: vertical; padding: 8px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  font-family: var(--ds-font-family-code);
+  font-size: 12px; line-height: 18px; tab-size: 2;
+}
+/* 自定义代码视图里编辑框占满整栏，只跟着窗口走、不允许手动拉高 */
+.mr-code-fill { flex: 1; min-height: 0; margin: 0; resize: none; }
+.mr-code:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 0; }
+
+/* ---- 聊天卡片（conversation.chat.node）---- */
+
+/* 画布与代码共用一块位置：容器定比例，切视图只换上面盖着的那一层，卡片高度不变。 */
+.mr-chatcard-body { position: relative; margin-top: 12px; }
+
+.mr-chatcard {
+  box-sizing: border-box; margin: 6px 0; padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-alias-settings-card-fill);
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 最终回答里的围栏卡片：块间距由宿主 Markdown 围栏块给，卡片与占位行不再自带上下 margin。 */
+.mr-fence { margin: 0; }
+.mr-fence > .mr-chatcard { margin: 0; }
+/* 顶部栏固定高：标签居左，动作键收在右侧（状态一律不在这儿——见底部状态栏）。 */
+.mr-chatcard-head { display: flex; align-items: center; gap: 6px; height: 32px; }
+.mr-chatcard-label { flex: none; font-size: 13px; line-height: 20px; font-weight: 500; }
+/* 旧版折叠行：版本说明小一号、弱化；整张卡也稍微压暗，一眼看出不是当前版。 */
+.mr-chatcard-version { flex: none; font-size: 11px; line-height: 20px; color: var(--dsw-alias-label-tertiary); }
+.mr-chatcard.is-superseded { opacity: 0.82; }
+.mr-chatcard-spacer { flex: 1; min-width: 0; }
+
+/*
+ * 底部状态栏：一张卡上所有「现在怎么样了」都长在这一条——渲染失败、导出进行中/成功/失败。
+ * 为什么在底部：顶栏是「这张卡是什么」，高度要稳、视线在那儿找动作；
+ * 状态是随时在变的一层，压在顶栏会把标签挤掉。渲染成功不出条（画面本身就是回执），
+ * 只有出错与用户主动发起的导出才有话要说。
+ */
+.mr-chatcard-foot { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.mr-chatcard-footrow { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; }
+.mr-chatcard-footrow.is-ok { color: var(--dsw-alias-state-success-primary); }
+.mr-chatcard-footrow.is-busy { color: var(--dsw-alias-label-secondary); }
+/* 中断不是代码错：用警告色与三角，别和「渲染失败」的叉号混成一种 */
+.mr-chatcard-footrow.is-warn { color: var(--dsw-alias-state-warn-primary); }
+/* 报错可能有好几行：图标跟着第一行，文字整段换行 */
+.mr-chatcard-footrow.is-error {
+  align-items: flex-start;
+  white-space: pre-wrap; word-break: break-word;
+  color: var(--dsw-alias-state-error-primary);
+}
+.mr-chatcard-footrow.is-error > svg { margin-top: 3px; }
+.mr-chatcard-footrow > svg, .mr-chatcard-footrow > .mr-spinner { flex: none; }
+/* 环境说明那条：整块多行（一句引子 + 逐条 hint），图标跟着第一行 */
+.mr-chatcard-footrow.is-envhint { align-items: flex-start; }
+.mr-chatcard-footrow.is-envhint > svg { margin-top: 3px; }
+.mr-chatcard-envhint { min-width: 0; }
+.mr-chatcard-envlist { margin: 4px 0 0; padding-left: 16px; }
+.mr-chatcard-envlist > li { overflow-wrap: anywhere; }
+.mr-chatcard-envlist > li + li { margin-top: 2px; }
+
+/* 导出路径：本身就是「在文件夹中显示」的入口（悬浮给气泡与下划线），长了截断。
+   气泡套在外层，所以那一层也要跟着占满剩余宽度——**只认带 pathwrap 的那条**：
+   同一行里复制 / 文件夹那两个键的气泡也在 `.mr-tip` 上，一视同仁会让三个各占三分之一。 */
+.mr-chatcard-pathwrap { flex: 1; min-width: 0; display: flex; }
+.mr-chatcard-path {
+  flex: 1; min-width: 0;
+  padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer;
+}
+.mr-chatcard-path:hover { text-decoration: underline; }
+.mr-chatcard-path:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+/*
+ * 画布：容器定比例，canvas 本体做响应式缩放。
+ * manim-web 经 three.js setSize 给 canvas 写了内联 px 宽高，必须 !important 才能覆盖。
+ */
+.mr-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 12px;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+/* 卡片里外层已给间距（见 .mr-chatcard-body），画布不再自带。 */
+.mr-chatcard-body > .mr-stage { margin-top: 0; }
+.mr-stage canvas { display: block; width: 100% !important; height: 100% !important; }
+/* CE 模式：本机渲出来的 mp4 直接铺满同一块画布位置（黑底，与视频留边一致）。 */
+.mr-stage-video { display: flex; align-items: center; justify-content: center; background: #000; }
+.mr-video { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/*
+ * 骨架屏：盖在画布上，等第一幅画出来。
+ *
+ * 为什么必须有：极速重跑（滚回来那张、被淘汰后重跑那张）会把**一串中间态频闪出来**——
+ * 极速只是把动画时长压到 0，每个 play 仍然各画一帧。虽然快，但看着很脏。
+ * 盖住之后用户只看到「骨架 → 终态」，中间那串全在盖子底下发生。
+ *
+ * 为什么是块状、不带文字：这会儿跑的是**动画**，不是「在下载什么」。写「正在加载」
+ * 会跟真正在取包的那条（.mr-canvas-loading）撞车——那条才是真的在等外部东西。
+ * 块状是「这里马上会有东西」的通用意思，不指涉原因。
+ *
+ * 底色盖满：不能半透明，否则底下频闪的中间态还是会透出来。
+ */
+.mr-canvas-skeleton {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 28px;
+  box-sizing: border-box;
+  /* 盖的范围是画布的整个外沿（inset:0 相对 body，含 .mr-stage 的 0.5px 边框），
+     边框必须同款补上——不然骨架屏期间边框被盖住、渲染一完成才露出来，边缘会抖半像素。 */
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.mr-skel {
+  /* flex: none —— 形状固定尺寸，别让 flex 伸缩改变轮廓 */
+  flex: none; display: block;
+  width: 52px; height: 52px;
+  background: var(--dsw-alias-bg-layer-2);
+  animation: mr-skel-breathe 1.4s ease-in-out infinite;
+}
+/* 圆、方、三角：三个基础几何形，横排居中（容器已居中） */
+.mr-skel-circle { border-radius: 50%; }
+.mr-skel-square { border-radius: 4px; }
+.mr-skel-triangle {
+  /* border-radius 对三角形轮廓无意义，clip-path 直接裁出等腰三角形 */
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+@keyframes mr-skel-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+/* 关了动效就是几块静止的灰——「还没好」的意思照样传达到。 */
+@media (prefers-reduced-motion: reduce) { .mr-skel { animation: none; opacity: 0.6; } }
+
+/*
+ * 取包浮层：正在联网取第三方包时盖在画布上用。
+ * 为什么在正中——这会儿画布还是空的，视线本来就在中间；先前跟在标签后面，
+ * 标签一长就被挤掉，长在画布上沿也不显眼。
+ * 想挪到左下角：把 align-items / justify-content 换成 flex-end / flex-start 即可。
+ * pointer-events: none —— 只报状态，别抢画布上的鼠标。
+ */
+.mr-canvas-loading {
+  position: absolute; inset: 0; z-index: 4;
+  display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; padding: 12px; pointer-events: none;
+}
+/* 药丸用悬浮提示的底色（亮暗两套主题下都跟画布拉得开），文字同提示气泡。 */
+.mr-canvas-loading-pill {
+  display: flex; align-items: center; gap: 8px;
+  box-sizing: border-box; min-width: 0; max-width: 100%; padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--dsw-alias-tooltip-bg);
+  color: var(--dsw-static-neutral-bluish-00);
+  font-size: 13px; line-height: 20px;
+}
+/* 包名是代码原文，可能很长：截断加省略号，药丸不加高、不撑破画布。 */
+.mr-canvas-loading-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.mr-spinner {
+  flex: none; box-sizing: border-box; width: 14px; height: 14px;
+  border: 1.5px solid rgb(255 255 255 / 25%);
+  border-top-color: currentColor; border-radius: 50%;
+  animation: mr-spin 0.8s linear infinite;
+}
+@keyframes mr-spin { to { transform: rotate(360deg); } }
+/* 关了动效就别转——静止的一圈同样是「在等」的意思。 */
+@media (prefers-reduced-motion: reduce) { .mr-spinner { animation: none; } }
+
+/* 代码视图：盖满画布那一块，自身滚动——不挤压、不改变卡片高度。 */
+.mr-code-pane {
+  position: absolute; inset: 0; overflow: auto;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+/*
+ * 高亮代码：颜色由每段行内 style 给（shiki 的 var(--shiki-token-*)），此处只管排版。
+ * 行号用 CSS 计数器，宽度按行数位数由行内 --mr-codeview-gutter 给。
+ */
+.mr-codeview {
+  margin: 0; padding: 10px 12px;
+  font-family: var(--ds-font-family-code);
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+  white-space: pre-wrap; word-break: break-word;
+  tab-size: 2;
+}
+.mr-codeview code { display: block; counter-reset: source-line; }
+.mr-codeview code > .line {
+  position: relative; display: block; min-height: 1lh;
+  padding-inline-start: calc(var(--mr-codeview-gutter, 2ch) + 12px);
+  counter-increment: source-line;
+}
+.mr-codeview code > .line::before {
+  position: absolute; inset-inline-start: 0; width: var(--mr-codeview-gutter, 2ch);
+  color: var(--dsw-alias-label-tertiary); text-align: end;
+  content: counter(source-line); user-select: none;
+}
+
+/* 代码框右上角的复制键：吸附在滚动容器顶端，滚到哪都够得着。 */
+.mr-codepane-actions {
+  position: sticky; top: 0; z-index: 2; height: 0;
+  display: flex; justify-content: flex-end;
+  padding: 6px 8px 0 0;
+}
+.mr-codepane-actions .mr-iconbtn {
+  width: 22px; height: 22px;
+  background: var(--dsw-alias-bg-layer-1);
+  border: 0.5px solid var(--dsw-alias-border-l3);
+}
+
+/* 预检未过时内联展开的代码框（无画布，直接跟错误信息上下排）；字体与高亮由 CodeView 出。 */
+.mr-chatcard-code {
+  margin-top: 8px; max-height: 180px; overflow: auto;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.mr-chatcard-code > .mr-codeview { padding: 8px 10px; }
+
+/* ---- 插件详情页的配置面：本机环境 + Python 库 ------------------------------ */
+
+/*
+ * 这块内容是宿主「插件」页里本包详情页的一节（`plugins.bundle.config` 槽位，接线在
+ * src/client/index.tsx）。宿主把我们包在它自己的 `.detailSection` 里（flex 列 / gap 12px，
+ * 无底色无边框），左右留白与滚动由它的 `.page` 提供（`padding: 0 clamp(24px,4vw,48px) 48px`，
+ * 子元素上限 960px），所以这里只管纵向节奏与自己的宽度上限。
+ *
+ * **版式照宿主「存储」「审计中心」这类页**：外面只留一个小分组标签（纯粹用来分组），
+ * 每块内容都是一张**自带头部的卡片**——标题在左、一行说明在标题下面、动作键在头部右侧；
+ * 卡片里面才是清单（行与行之间一道最细的线）。间距由卡片自己的内边距统一撑起来，
+ * 于是不会出现「上一块贴在下一块上」的塌陷，动作键也不用挤进标题行里。
+ * 卡片底色因此与紧邻的宿主行列表（行落在页面底色上、发丝线分隔）不是一套，这是有意留下的：
+ * 这一块是状态与备料，不是一行行的配置项。
+ *
+ * **轻重有别**：环境那几项是重点（渲染真要用它们），行高一档 44px；库清单只是备料，
+ * 行高压到 34px 一档，整块看着轻。
+ *
+ * **界面文案不许出现底层技术名词**（Pyodide / 依赖闭包 / PATH…）：用户关心的是
+ * 「能不能用、要不要联网、占多大、怎么删掉」——术语一律翻成日常说法，
+ * 说明性长文案进悬浮提示，不铺在每一行里。
+ */
+.mr-set {
+  display: flex; flex-direction: column; gap: 32px;
+  max-width: 760px;
+  color: var(--dsw-alias-label-primary);
+}
+
+/* 分组：外面只有一个小标签，真正的标题在卡片头部里 */
+.mr-set-group { display: flex; flex-direction: column; gap: 10px; }
+.mr-set-groupname {
+  margin: 0; font-size: 13px; line-height: 20px; font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+}
+/* 一组里的卡片（清单 + 补库）：同组卡片之间 16px */
+.mr-set-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* 卡片：宿主设置卡片的配方（settings-card-fill / -stroke + radius-xl）。
+   头部与行自身透明、底色就是卡片的底色，所以不用 overflow 裁圆角——
+   裁了会把贴着挂的悬浮提示气泡一起裁掉。 */
+.mr-set-card {
+  display: flex; flex-direction: column;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-alias-settings-card-fill);
+}
+
+/* 卡片头部：标题（+ 计数）与一行说明在左，动作键贴右。
+   文字整块与动作键**垂直居中**：标题下面有没有那行小字，键都落在同一条水平线上
+   （按顶端对齐的话，有说明那两张卡片会被两行文字撑高、键跟着往上跑，整页就不齐了）。 */
+.mr-set-cardhead { display: flex; align-items: center; gap: 16px; padding: 14px 16px; }
+.mr-set-cardheadtext { flex: 1; min-width: 0; }
+.mr-set-cardtitle {
+  margin: 0; display: flex; align-items: baseline; gap: 8px;
+  font-size: 14px; line-height: 22px; font-weight: 500;
+}
+.mr-set-cardcount {
+  font-size: 12px; line-height: 18px; font-weight: 400;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+/* 头部那一行说明：放「几项就绪」这类状态；长了截断 */
+.mr-set-cardsub {
+  margin: 2px 0 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.mr-set-cardsub.is-error { color: var(--dsw-alias-state-error-primary); }
+/* 头部动作键：描边的文字键（宿主 outline 配方）——比挤在一起的小图标好按也好认 */
+.mr-set-cardacts { flex: none; display: flex; align-items: center; gap: 8px; }
+
+/* 渲染引擎：两张并排的单选卡（web / ce）。选中用业务色描边，未就绪的置灰。 */
+.mr-set-cardmeta { flex: none; font-size: 12px; color: var(--dsw-alias-label-tertiary); }
+.mr-engine-options {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  padding: 0 16px 16px;
+}
+.mr-engine-option {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px; text-align: left; cursor: pointer;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+}
+.mr-engine-option:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.mr-engine-option.is-on {
+  border-color: var(--dsw-alias-state-business-primary);
+  box-shadow: inset 0 0 0 1px var(--dsw-alias-state-business-primary);
+}
+.mr-engine-option:disabled { opacity: 0.5; cursor: not-allowed; }
+.mr-engine-name { font-size: 13px; font-weight: 500; }
+.mr-engine-why { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+
+.mr-set-act {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; height: 30px; padding: 0 12px; cursor: pointer;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-md);
+  background: transparent;
+  font: inherit; font-size: 13px; line-height: 18px;
+  color: var(--dsw-alias-label-primary);
+}
+.mr-set-act:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover); }
+.mr-set-act:disabled { cursor: not-allowed; opacity: 0.4; }
+.mr-set-act:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 2px; }
+/* 清单行里的动作键：矮一档（26px）配 34px 的行高——文字键，不是图标键 */
+.mr-set-act.is-sm {
+  height: 26px; padding: 0 10px;
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-secondary);
+}
+.mr-set-act.is-sm:hover:not(:disabled) { color: var(--dsw-alias-label-primary); }
+
+/* 行：左右内距与卡片头部同档，名字跟标题对齐；行与行之间一道最细的分隔线。
+   box-sizing 必须写：没有 preflight，min-height 会算在内容盒上、再额外加上下内距，
+   44px 的行高会变成 60px。 */
+.mr-set-rows { display: flex; flex-direction: column; border-top: 0.5px solid var(--dsw-alias-border-l2); }
+.mr-set-row {
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 8px 16px;
+}
+.mr-set-row + .mr-set-row { border-top: 0.5px solid var(--dsw-alias-border-l2); }
+/* 库清单要轻：这一档行高压到 34px（环境那几项才是重点，保持上面 44px）。
+   内距 4px 是配 26px 的文字键算的：26 + 4×2 = 34，行高不再被按钮顶起来。 */
+.mr-set-rows.is-light .mr-set-row { min-height: 34px; padding: 4px 16px; }
+
+.mr-set-cell { flex: none; min-width: 0; }
+/* 库名这一格 = 状态点 + 名字：点在前（flex 项，不会被截断），名字占满剩下的宽度。
+   截断因此落在名字那段身上（见 .mr-set-name）。包名是代码原文（带连字符、大小写有别），
+   用等宽字，一眼跟中文分开。 */
+.mr-set-cell.is-name {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--ds-font-family-code); font-size: 13px; line-height: 20px;
+}
+/* 检测项：这一格里有「名字 + ⓘ」，overflow 不能加在格子上——会把 ⓘ 的悬浮气泡一起剪掉。
+   只让名字那段自己截断（见 .mr-set-name）。检测项是普通名词不是代码，走正文字体。 */
+.mr-set-cell.is-check {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center;
+  font-size: 13px; line-height: 20px;
+}
+.mr-set-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mr-set-cell.is-act { flex: none; display: flex; align-items: center; justify-content: flex-end; }
+/* 大小这一列：右贴、等宽数字——同一位数上下对齐，扫一眼就能比大小。
+   定宽是让长短不一的数值（1.2 MB / 13.0 MB / —）右缘落在同一条线上。 */
+.mr-set-cell.is-size {
+  flex: none; min-width: 60px; text-align: end;
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.mr-set-cell.is-status {
+  flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums;
+}
+
+/* ⓘ：说明的收口。页面上只留数据，为什么看这项 / 找到哪儿了这些解释
+   全部收进这个图标，悬浮或键盘聚焦才出现（宿主设置表单的 helpButton 同款位置）。
+   光标用默认箭头：它是「看解释」的入口，不是按钮，不给 cursor:help 那个问号。 */
+.mr-set-info {
+  flex: none; display: inline-flex; align-items: center;
+  margin-left: 5px;
+  padding: 0; border: none; background: none; cursor: default;
+  color: var(--dsw-alias-label-tertiary);
+}
+.mr-set-info:hover, .mr-set-info:focus-visible { color: var(--dsw-alias-label-secondary); }
+.mr-set-info:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; border-radius: var(--dsw-radius-sm); }
+
+/* 卡片脚：临时状态行（正在下载 / 刚删掉什么）——有事才出现，贴在卡片最下面。
+   常态的卡片高度由头部与清单定，状态行只在这件事发生时多出一行，不来回顶。 */
+.mr-set-cardfoot {
+  margin: 0; padding: 0 16px 14px;
+  font-size: 12px; line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+.mr-set-cardfoot.is-error { color: var(--dsw-alias-state-error-primary); }
+/* 清单下面接状态行时留一点上距；补库卡片的状态行紧跟输入行，不用再加 */
+.mr-set-rows + .mr-set-cardfoot { padding-top: 10px; }
+
+/* 补库：输入框在前、按钮在后，都在卡片里（宽度跟着整行走——虚影才有地方往后接） */
+.mr-set-addrow { display: flex; align-items: center; gap: 8px; padding: 0 16px 14px; }
+/* 输入框照 ui-primitives/Input，叠一层补全虚影 */
+.mr-set-field {
+  position: relative; /* 补全虚影那层要定位在这上面 */
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 6px;
+  box-sizing: border-box; height: 36px; padding: 0 12px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-tertiary);
+}
+.mr-set-field:focus-within { border-color: var(--dsw-alias-state-business-primary); }
+.mr-set-fieldinput {
+  position: relative; /* 压在虚影层上面，字才不会被虚影盖住 */
+  z-index: 1;
+  flex: 1; min-width: 0;
+  /* padding / margin 必须清零：浏览器给 input 的默认内距（约 1px 2px）会把字推右，
+     而虚影层是按外框 8px 对齐的——差这 2px 就看得出来。 */
+  padding: 0; margin: 0;
+  border: none; outline: none; background: transparent;
+  font: inherit; font-size: 14px; line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+}
+.mr-set-fieldinput::placeholder { color: var(--dsw-alias-label-dimmed); }
+
+/* 补全虚影：镜像层盖在整格上，前半段（已输入的字）不可见、后半段是淡字——
+   看着就像光标后面接着一段灰字。**必须与输入框同字体、同字号、同内距**，
+   否则那截虚影的位置会偏。 */
+.mr-set-mirror {
+  position: absolute; inset: 0;
+  display: flex; align-items: center;
+  padding: 0 12px;
+  font-size: 14px; line-height: 22px;
+  white-space: pre;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mr-set-typed { visibility: hidden; }
+.mr-set-ghost { color: var(--dsw-alias-label-dimmed); }
+
+/* 状态点：实心=有（按语义上色），空环=本地没有（基类就是空环） */
+.mr-set-dot {
+  flex: none; box-sizing: border-box; width: 8px; height: 8px;
+  border-radius: 50%;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: transparent;
+}
+.mr-set-dot[data-tone='ok'] {
+  border-color: var(--dsw-alias-state-success-primary);
+  background: var(--dsw-alias-state-success-primary);
+}
+.mr-set-dot[data-tone='warn'] {
+  border-color: var(--dsw-alias-state-warn-primary);
+  background: var(--dsw-alias-state-warn-primary);
+}
+.mr-set-dot[data-tone='error'] {
+  border-color: var(--dsw-alias-state-error-primary);
+  background: var(--dsw-alias-state-error-primary);
+}
+.mr-set-dot[data-tone='idle'] {
+  border-color: var(--dsw-alias-state-idle-primary);
+  background: var(--dsw-alias-state-idle-primary);
+}
+
+/* 进行中：照抄宿主 StateDot 那只环（同一个 1.5 秒周期，转圈与呼吸同步） */
+.mr-set-spin { flex: none; color: var(--dsw-alias-label-tertiary); }
+.mr-set-spin-rotor { transform-origin: center; animation: mr-set-spin 1.5s linear infinite; }
+.mr-set-spin-track, .mr-set-spin-arc {
+  fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round;
+}
+.mr-set-spin-track { opacity: 0.25; }
+.mr-set-spin-arc { stroke-dasharray: 12 150; animation: mr-set-dash 1.5s ease-in-out infinite; }
+@keyframes mr-set-spin { to { transform: rotate(360deg); } }
+@keyframes mr-set-dash {
+  0% { stroke-dasharray: 12 150; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 24 150; stroke-dashoffset: -6; }
+  100% { stroke-dasharray: 12 150; stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-set-spin-rotor, .mr-set-spin-arc { animation: none; }
+  .mr-set-spin-arc { stroke-dasharray: 18 150; stroke-dashoffset: -3; }
+}
+
+/* ---- 右侧卡片架（sidebar.right.pane.tab）---------------------------------
+ *
+ * 本会话的 Manim 卡片竖排成一列，像幻灯片一样往下翻。整列自己滚，右栏不跟着滚；
+ * 每页复用聊天卡片（同一个组件），所以这里只管外壳与窄栏里的排版收敛。
+ */
+
+.mr-shelf {
+  display: flex; flex-direction: column;
+  flex: 1; min-height: 0;
+  box-sizing: border-box; height: 100%; overflow: hidden;
+  padding: 12px 12px 0;
+  color: var(--dsw-alias-label-primary);
+}
+.mr-shelf-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 2px 10px;
+}
+.mr-shelf-title { font-size: 13px; line-height: 20px; font-weight: 500; }
+.mr-shelf-count {
+  font-size: 11px; line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.mr-shelf-page {
+  flex: none; padding: 2px 6px;
+  border: none; border-radius: var(--dsw-radius-sm);
+  background: transparent; cursor: pointer;
+  font-size: 11px; line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.mr-shelf-page:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.mr-shelf-page:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
+.mr-shelf-pagecount { font-size: 11px; line-height: 18px; color: var(--dsw-alias-label-tertiary); font-variant-numeric: tabular-nums; }
+
+/* 「有新卡片」：用户没停在底部时给一颗贴边的键，点一下落到最新。 */
+.mr-shelf-new {
+  flex: none; width: 100%; margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-shelf-list {
+  /* 页码按子项的 offsetTop 算，必须让它们相对这一层定位 */
+  position: relative;
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  padding-bottom: 12px;
+}
+.mr-shelf-list:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: -2px;
+  border-radius: var(--dsw-radius-md);
+}
+.mr-shelf-empty {
+  padding: 20px 2px;
+  font-size: 13px; line-height: 20px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.mr-shelf-empty-line { margin: 0; }
+.mr-shelf-empty-line + .mr-shelf-empty-line { margin-top: 4px; color: var(--dsw-alias-label-dimmed); }
+
+/* 惰性挂载的占位盒：版式与卡片对齐（内距 + 32px 头 + 16:9 画布），滚到附近再换成真卡片。
+   高度对不齐的话，滚动时列表会一跳一跳的。 */
+.mr-shelf-placeholder {
+  box-sizing: border-box; padding: 10px 12px;
+  border: 0.5px solid var(--dsw-alias-settings-card-stroke);
+  border-radius: var(--dsw-radius-xl);
+  background: var(--dsw-alias-settings-card-fill);
+}
+.mr-shelf-placeholder-head { display: block; height: 32px; }
+.mr-shelf-placeholder-stage {
+  display: block; margin-top: 12px; aspect-ratio: 16 / 9;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+/* 共享终帧：与画布同版式，只把 canvas 换成一张图。 */
+.mr-shelf-frame {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-1);
+}
+.mr-shelf-frame > img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain;
+}
+
+/* 右栏比聊天区窄：卡片标题让出空间给动作键，长了截断而不是把键挤出去。 */
+.mr-shelf .mr-chatcard { margin: 0; }
+.mr-shelf .mr-chatcard-head { gap: 4px; }
+.mr-shelf .mr-chatcard-label {
+  flex: 0 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* 从架子定位回聊天时，被定位的那张卡闪一下边框——视线才跟得上（1.2 秒后由 JS 摘掉）。 */
+.mr-chatcard.mr-located { animation: mr-locate-flash 1.2s ease-out; }
+@keyframes mr-locate-flash {
+  0% { box-shadow: 0 0 0 2px var(--dsw-alias-state-business-primary); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mr-chatcard.mr-located { animation: none; box-shadow: 0 0 0 2px var(--dsw-alias-state-business-primary); }
+}
+

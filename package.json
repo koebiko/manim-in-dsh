@@ -1,0 +1,17 @@
+{
+  "name": "manim-in-desktop",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "聊天内嵌 Manim 动画卡片插件（继承 dsh-manim-card）+ Manim 导演规范与抽帧自审门禁",
+  "scripts": {
+    "preview": "node scripts/preview.mjs"
+  },
+  "dependencies": {
+    "manim-live": "^0.5.0",
+    "playwright-core": "^1.55.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh": "^0.2.2-rc.5"
+  }
+}
