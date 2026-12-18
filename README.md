@@ -1,4 +1,4 @@
-# manim-in-desktop
+# manim-in-dsh
 
 在 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 的聊天里直接生成可播放的 Manim 动画卡片：模型调用 `manim_card` 提交一段标准 Manim Python，先经过干跑预检，再把一张可播放、可查看代码、可导出视频的卡片写进最终回答。仓库同时收录了配套的 **Manim 导演规范**与**抽帧自审门禁**。
 
@@ -19,8 +19,8 @@
 前置：Node.js ≥ 24.9、[pnpm](https://pnpm.io/)（`dsh plugin` 会调用它）、DeepSeek Harness（桌面版，或本仓库 `npm install` 后自带的 `@deepseek-ai/dsh` CLI）。渲染与导出不需要本机安装 Python；本机 manim/ffmpeg 只有「本机渲染」那一档导出会用到（缺了会自动退到 Web 导出）。
 
 ```bash
-git clone https://github.com/koebiko/manim-in-desktop
-cd manim-in-desktop
+git clone https://github.com/koebiko/manim-in-dsh
+cd manim-in-dsh
 
 # 在插件目录打包（client.js / assets 已随仓库提交，无需先 build）
 cd dsh-manim-card
@@ -55,7 +55,7 @@ node scripts/preview.mjs examples/flash_attention.py --out preview-out
 ## 仓库结构
 
 ```
-manim-in-desktop/
+manim-in-dsh/
 ├── AGENTS.md                 工作区 Agent 强制规则（两道闸 + 抽帧自审）
 ├── dsh-manim-card/           DSH 插件（继承自 snowowowo/dsh-manim-card）
 │   ├── src/                  client（React/TS）+ host（普通 JS，含预检与审计）

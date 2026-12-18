@@ -1,4 +1,4 @@
-# manim-in-desktop
+# manim-in-dsh
 
 聊天内嵌 Manim 动画卡片插件工程：插件在本仓库 `dsh-manim-card/`（继承自 `snowowowo/dsh-manim-card`），导演规范、金标样板与抽帧自审工具在 `references/`、`examples/`、`scripts/`。
 

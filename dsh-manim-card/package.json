@@ -4,13 +4,13 @@
   "type": "module",
   "description": "Manim 卡片：AI 在聊天里写 Python Manim 代码，当场在聊天流卡片里渲染（专注聊天流卡片的小插件，可独立运行）",
   "license": "MIT",
-  "homepage": "https://github.com/koebiko/manim-in-desktop/tree/main/dsh-manim-card",
+  "homepage": "https://github.com/koebiko/manim-in-dsh/tree/main/dsh-manim-card",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/koebiko/manim-in-desktop.git",
+    "url": "git+https://github.com/koebiko/manim-in-dsh.git",
     "directory": "dsh-manim-card"
   },
-  "bugs": "https://github.com/koebiko/manim-in-desktop/issues",
+  "bugs": "https://github.com/koebiko/manim-in-dsh/issues",
   "icon": "./icon.png",
   "exports": {
     ".": "./index.js",
